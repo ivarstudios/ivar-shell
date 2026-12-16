@@ -1,0 +1,79 @@
+{
+  "siteTitle": "IVAR Studios",
+  "tagline": "Forskning förtjänar bättre berättelser",
+  "seo": {
+    "titleSuffix": " - IVAR Studios",
+    "defaultDescription": "IVAR Studios samarbetar med forskare för att göra viktig forskning till film, interaktiva upplevelser och digitala berättelser.",
+    "defaultOgImage": "/images/site/og-default.jpg",
+    "siteUrl": "https://ivar.studio"
+  },
+  "nav": {
+    "about": "Om oss",
+    "projects": "Projekt",
+    "threeDScanning": "3D-skanning",
+    "immersiveProduction": "Immersiv produktion",
+    "inDevelopment": "Under utveckling",
+    "howWeWork": "Hur vi jobbar",
+    "workshops": "Workshops",
+    "forResearchers": "För forskare",
+    "contact": "Kontakt"
+  },
+  "contact": {
+    "emailLabel": "E-post",
+    "phoneLabel": "Telefon",
+    "addressLabel": "Adress",
+    "followUsLabel": "Följ oss",
+    "email": "hello@ivar.studio",
+    "phone": "+46 (0) 733 13 05 69",
+    "address": [
+      "IVAR Studios AB",
+      "Mäster Mikaels gata 2A",
+      "116 20 Stockholm",
+      "Sverige"
+    ]
+  },
+  "socials": [
+    {
+      "label": "Instagram",
+      "href": "https://www.instagram.com/ivarstudios/"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/company/ivarstudios/"
+    },
+    {
+      "label": "YouTube",
+      "href": "https://www.youtube.com/@ivarstudio"
+    },
+    {
+      "label": "Facebook",
+      "href": "https://www.facebook.com/ivarstudios"
+    }
+  ],
+  "footer": {
+    "tagline": "Vi skapar berättelser som spelar roll",
+    "howWeCanHelp": "Vi arbetar med",
+    "forResearchers": "För forskare",
+    "forAgencies": "För byråer",
+    "forVfx": "För VFX-bolag",
+    "workshops": "Workshops",
+    "fieldNotes": "Fältanteckningar",
+    "aiAndLearners": "AI och lärande",
+    "tools": "Verktyg",
+    "ourTools": "Ladda ner våra verktyg",
+    "contactUs": "Kontakta oss",
+    "address": "Adress",
+    "followUs": "Följ oss",
+    "copyright": "© {year} IVAR Studios. Alla rättigheter förbehållna.",
+    "company": "IVAR Studios AB · Org.nr 559059-5392",
+    "privacyPolicy": "Integritetspolicy",
+    "termsConditions": "Villkor",
+    "whatWeDo": "Det här gör vi",
+    "threeDScanning": "3D-skanning och fotogrammetri",
+    "immersiveProduction": "Immersiv produktion",
+    "howWeWork": "Hur vi jobbar",
+    "forMuseums": "För museer och kulturarv",
+    "forNgos": "För ideella organisationer och stiftelser",
+    "scanningGuide": "Så väljer du partner för 3D-skanning"
+  }
+}

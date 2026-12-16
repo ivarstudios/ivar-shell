@@ -1,0 +1,122 @@
+---
+import { Image } from 'astro:assets';
+import { t, url, getUi, type Locale } from '../i18n';
+import logoImage from '../assets/logo-black.png';
+import ContourBg from './ContourBg.astro';
+import Email from './Email.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const year = new Date().getFullYear();
+const copyright = t(locale, 'footer.copyright').replace('{year}', String(year));
+
+const socials = ui.socials;
+const address = ui.contact.address;
+
+const whatWeDo = [
+  { path: '/3d-scanning/', key: 'footer.threeDScanning' },
+  { path: '/immersive-production/', key: 'footer.immersiveProduction' },
+  { path: '/workshops/', key: 'footer.workshops' },
+  { path: '/how-we-work/', key: 'footer.howWeWork' },
+];
+const whoWeWorkWith = [
+  { path: '/for-researchers/', key: 'footer.forResearchers' },
+  { path: '/for-museums/', key: 'footer.forMuseums' },
+  { path: '/for-ngos/', key: 'footer.forNgos' },
+  { path: '/for-agencies/', key: 'footer.forAgencies' },
+  { path: '/for-vfx/', key: 'footer.forVfx' },
+];
+const fieldNotes = [
+  { path: '/ai-and-learners/', key: 'footer.aiAndLearners' },
+];
+const linkClass = 'text-sm text-text-secondary transition hover:text-accent dark:text-text-dark-secondary dark:hover:text-accent-bright';
+---
+
+<footer class="border-t border-border dark:border-border-dark">
+  <ContourBg class="px-6 py-16">
+  <div class="mx-auto max-w-[var(--max-width-content)]">
+    <div class="grid gap-8 md:grid-cols-4">
+      <!-- Logo & tagline -->
+      <div class="flex flex-col items-center">
+        <Image
+          src={logoImage}
+          alt="IVAR Studios"
+          class="h-20 w-auto dark:invert"
+        />
+      </div>
+
+      <!-- What we do + who we work with -->
+      <div class="space-y-6">
+        <div>
+          <h3 class="mb-4 text-sm font-semibold text-text dark:text-text-dark">{t(locale, 'footer.whatWeDo')}</h3>
+          <div class="flex flex-col gap-2">
+            {whatWeDo.map(link => (
+              <a href={url(`/${locale}${link.path}`)} class={linkClass}>{t(locale, link.key)}</a>
+            ))}
+          </div>
+        </div>
+        <div>
+          <h3 class="mb-4 text-sm font-semibold text-text dark:text-text-dark">{t(locale, 'footer.howWeCanHelp')}</h3>
+          <div class="flex flex-col gap-2">
+            {whoWeWorkWith.map(link => (
+              <a href={url(`/${locale}${link.path}`)} class={linkClass}>{t(locale, link.key)}</a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="space-y-6">
+        <div>
+          <h3 class="mb-4 text-sm font-semibold text-text dark:text-text-dark">{t(locale, 'footer.contactUs')}</h3>
+          <div class="space-y-1 text-sm text-text-secondary dark:text-text-dark-secondary">
+            <p><Email address={t(locale, 'contact.email')} class="hover:text-accent transition dark:hover:text-accent-bright" /></p>
+            <p>{t(locale, 'contact.phone')}</p>
+          </div>
+        </div>
+        <div>
+          <h3 class="mb-4 text-sm font-semibold text-text dark:text-text-dark">{t(locale, 'footer.address')}</h3>
+          <div class="space-y-1 text-sm text-text-secondary dark:text-text-dark-secondary">
+            {address.map(line => <p>{line}</p>)}
+          </div>
+        </div>
+      </div>
+
+      <!-- Field notes, tools, socials -->
+      <div class="space-y-6">
+        <div>
+          <h3 class="mb-4 text-sm font-semibold text-text dark:text-text-dark">{t(locale, 'footer.fieldNotes')}</h3>
+          <div class="flex flex-col gap-2">
+            {fieldNotes.map(link => (
+              <a href={url(`/${locale}${link.path}`)} class={linkClass}>{t(locale, link.key)}</a>
+            ))}
+            <a href={url(`/${locale}/tools/`)} class={linkClass}>{t(locale, 'footer.ourTools')}</a>
+          </div>
+        </div>
+        <div>
+          <h3 class="mb-4 text-sm font-semibold text-text dark:text-text-dark">{t(locale, 'footer.followUs')}</h3>
+          <div class="flex flex-col gap-2">
+            {socials.map(social => (
+              <a href={social.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
+                {social.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-xs text-text-secondary md:flex-row dark:border-border-dark dark:text-text-dark-muted">
+      <p>{copyright} {t(locale, 'footer.company')}</p>
+      <div class="flex gap-4">
+        <a href={url(`/${locale}/privacy-policy/`)} class="hover:text-accent transition dark:hover:text-accent-bright">{t(locale, 'footer.privacyPolicy')}</a>
+        <a href={url(`/${locale}/terms/`)} class="hover:text-accent transition dark:hover:text-accent-bright">{t(locale, 'footer.termsConditions')}</a>
+      </div>
+    </div>
+  </div>
+  </ContourBg>
+</footer>

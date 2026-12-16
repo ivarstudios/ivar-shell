@@ -1,0 +1,87 @@
+---
+import { url, getAlternateUrl, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+  switchPath?: string;
+}
+
+const { locale, currentPath, switchPath } = Astro.props;
+const targetLocale = locale === 'en' ? 'sv' : 'en';
+const targetUrl = url(switchPath ?? getAlternateUrl(currentPath, targetLocale as 'en' | 'sv'));
+const targetLabel = targetLocale === 'sv' ? 'Svenska' : 'English';
+---
+
+<div class="lang-switcher relative">
+  <button
+    type="button"
+    class="lang-toggle block h-5 w-7 overflow-hidden rounded-sm transition hover:opacity-75"
+    aria-label="Change language"
+  >
+    {locale === 'en' ? (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 15" class="h-full w-full">
+        <rect width="21" height="15" fill="#012169"/>
+        <path d="M0,0 L21,15 M21,0 L0,15" stroke="#fff" stroke-width="3"/>
+        <path d="M0,0 L21,15" stroke="#C8102E" stroke-width="1.5" clip-path="polygon(0 0,21 0,21 15)"/>
+        <path d="M21,0 L0,15" stroke="#C8102E" stroke-width="1.5" clip-path="polygon(0 0,21 0,0 15)"/>
+        <path d="M10.5,0 v15 M0,7.5 h21" stroke="#fff" stroke-width="5"/>
+        <path d="M10.5,0 v15 M0,7.5 h21" stroke="#C8102E" stroke-width="3"/>
+      </svg>
+    ) : (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 15" class="h-full w-full">
+        <rect width="21" height="15" fill="#006AA7"/>
+        <rect x="6" width="3" height="15" fill="#FECC00"/>
+        <rect y="6" width="21" height="3" fill="#FECC00"/>
+      </svg>
+    )}
+  </button>
+  <div class="lang-dropdown absolute right-0 top-full mt-2 hidden z-50">
+    <a
+      href={targetUrl}
+      id="lang-switch-link"
+      class="block h-5 w-7 overflow-hidden rounded-sm transition hover:opacity-75"
+      aria-label={targetLabel}
+      title={targetLabel}
+    >
+      {targetLocale === 'sv' ? (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 15" class="h-full w-full">
+          <rect width="21" height="15" fill="#006AA7"/>
+          <rect x="6" width="3" height="15" fill="#FECC00"/>
+          <rect y="6" width="21" height="3" fill="#FECC00"/>
+        </svg>
+      ) : (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 15" class="h-full w-full">
+          <rect width="21" height="15" fill="#012169"/>
+          <path d="M0,0 L21,15 M21,0 L0,15" stroke="#fff" stroke-width="3"/>
+          <path d="M0,0 L21,15" stroke="#C8102E" stroke-width="1.5" clip-path="polygon(0 0,21 0,21 15)"/>
+          <path d="M21,0 L0,15" stroke="#C8102E" stroke-width="1.5" clip-path="polygon(0 0,21 0,0 15)"/>
+          <path d="M10.5,0 v15 M0,7.5 h21" stroke="#fff" stroke-width="5"/>
+          <path d="M10.5,0 v15 M0,7.5 h21" stroke="#C8102E" stroke-width="3"/>
+        </svg>
+      )}
+    </a>
+  </div>
+</div>
+
+<script is:inline>
+  (function() {
+    var link = document.getElementById('lang-switch-link');
+    if (link) {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        sessionStorage.setItem('langSwitchScroll', String(window.scrollY));
+        window.location.href = link.href;
+      });
+    }
+    var saved = sessionStorage.getItem('langSwitchScroll');
+    if (saved) {
+      sessionStorage.removeItem('langSwitchScroll');
+      var y = parseInt(saved, 10);
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      window.addEventListener('load', function() {
+        requestAnimationFrame(function() { window.scrollTo(0, y); });
+      });
+    }
+  })();
+</script>

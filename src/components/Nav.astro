@@ -1,0 +1,290 @@
+---
+import { Image } from 'astro:assets';
+import { t, url, type Locale } from '../i18n';
+import logoImage from '../assets/logo-black.png';
+import DarkModeToggle from './DarkModeToggle.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+  /** Overrides the language switcher's target, for pages without a translation. */
+  switchPath?: string;
+}
+
+const { locale, currentPath, switchPath } = Astro.props;
+
+const links = [
+  { label: t(locale, 'nav.about'), href: url(`/${locale}/about/`) },
+  { label: t(locale, 'nav.projects'), href: url(`/${locale}/projects/`) },
+  { label: t(locale, 'nav.inDevelopment'), href: url(`/${locale}/in-development/`) },
+  { label: t(locale, 'nav.workshops'), href: url(`/${locale}/workshops/`) },
+  { label: t(locale, 'nav.contact'), href: url(`/${locale}/contact/`) },
+];
+---
+
+<div class="fixed top-0 left-0 right-0 z-50 flex justify-center px-6 transition-transform duration-300" id="main-nav">
+  <nav id="nav-bar" class="mt-4 flex w-full max-w-[calc(var(--max-width-content)+4rem)] items-center justify-between rounded-2xl px-6 py-3 transition-all duration-300 flex-wrap lg:flex-nowrap">
+    <!-- Top row: logo + hamburger (mobile) / logo + links (desktop) -->
+    <a href={url(`/${locale}/`)} class="flex-shrink-0">
+      <Image
+        src={logoImage}
+        alt="IVAR Studios"
+        class="h-16 w-auto"
+      />
+    </a>
+
+    <!-- Desktop nav -->
+    <div class="hidden items-center gap-8 lg:flex">
+      {links.map(link => (
+        <a
+          href={link.href}
+          class:list={[
+            'whitespace-nowrap text-base font-medium transition',
+            currentPath.startsWith(link.href)
+              ? 'nav-link-active'
+              : 'nav-link',
+          ]}
+        >
+          {link.label}
+        </a>
+      ))}
+      <LanguageSwitcher locale={locale} currentPath={currentPath} switchPath={switchPath} />
+      <DarkModeToggle locale={locale} />
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button
+      id="mobile-menu-btn"
+      type="button"
+      class="nav-link lg:hidden p-2"
+      aria-label="Open menu"
+    >
+      <svg id="hamburger-icon" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+      <svg id="close-icon" class="h-6 w-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <!-- Mobile menu (full width below logo row) -->
+    <div id="mobile-menu" class="hidden w-full pt-6 pb-4 lg:hidden">
+      <div class="flex flex-col gap-9 items-end text-right">
+        {links.map(link => (
+          <a
+            href={link.href}
+            class:list={[
+              'text-2xl font-medium transition',
+              currentPath.startsWith(link.href)
+                ? 'nav-link-active'
+                : 'nav-link',
+            ]}
+          >
+            {link.label}
+          </a>
+        ))}
+        <div class="mobile-dark-toggle pt-4">
+          <DarkModeToggle locale={locale} />
+        </div>
+        <div class="mobile-lang-switcher pt-4">
+          <LanguageSwitcher locale={locale} currentPath={currentPath} switchPath={switchPath} />
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<style is:global>
+  .nav-link {
+    font-weight: 500;
+    transition: color 0.2s;
+    color: rgba(255,255,255,0.7);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .nav-link:hover {
+    color: #fff;
+  }
+  .nav-link-active {
+    font-weight: 500;
+    transition: color 0.2s;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+
+  .nav-solid .nav-link {
+    color: rgba(26,26,26,0.7);
+    text-shadow: none;
+  }
+  .nav-solid .nav-link:hover {
+    color: #1a1a1a;
+  }
+  .nav-solid .nav-link-active {
+    color: #1a1a1a;
+    text-shadow: none;
+  }
+
+  .dark .nav-solid .nav-link {
+    color: rgba(255,255,255,0.7);
+  }
+  .dark .nav-solid .nav-link:hover {
+    color: #fff;
+  }
+  .dark .nav-solid .nav-link-active {
+    color: #fff;
+  }
+
+  /* Mobile: larger dark-mode toggle (1.5x scale of original 4rem×2rem) */
+  .mobile-dark-toggle button {
+    height: 3rem;
+    width: 6rem;
+  }
+  .mobile-dark-toggle button > span:first-child {
+    height: 2.25rem;
+    width: 2.25rem;
+    top: 0.375rem;
+    left: 0.375rem;
+  }
+  .dark .mobile-dark-toggle button > span:first-child {
+    transform: translateX(1rem) !important;
+  }
+  .mobile-dark-toggle button > span:nth-child(2),
+  .mobile-dark-toggle button > span:nth-child(3) {
+    width: 3rem;
+  }
+  .mobile-dark-toggle svg {
+    height: 1.25rem;
+    width: 1.25rem;
+  }
+
+  /* Mobile: larger language flag */
+  .mobile-lang-switcher .lang-toggle {
+    height: 2.5rem;
+    width: 3.5rem;
+    border-radius: 0.25rem;
+  }
+  .mobile-lang-switcher .lang-dropdown a {
+    height: 2.5rem;
+    width: 3.5rem;
+  }
+</style>
+
+<script is:inline>
+  (function() {
+    const wrapper = document.getElementById('main-nav');
+    const bar = document.getElementById('nav-bar');
+    const logo = bar.querySelector('img');
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const menu = document.getElementById('mobile-menu');
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+    let menuOpen = false;
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    function applyMobileMenuStyle() {
+      var isDark = document.documentElement.classList.contains('dark');
+      if (menuOpen) {
+        bar.style.background = isDark ? '#141414' : '#FAFAFA';
+        bar.style.boxShadow = '0 10px 25px -5px rgba(0,0,0,0.1)';
+        bar.classList.add('nav-solid');
+        logo.style.filter = isDark ? 'invert(1)' : '';
+      }
+    }
+
+    function closeMenu() {
+      menuOpen = false;
+      menu.classList.add('hidden');
+      hamburgerIcon.classList.remove('hidden');
+      closeIcon.classList.add('hidden');
+      update();
+    }
+
+    menuBtn.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      menu.classList.toggle('hidden');
+      hamburgerIcon.classList.toggle('hidden');
+      closeIcon.classList.toggle('hidden');
+      if (menuOpen) {
+        applyMobileMenuStyle();
+      } else {
+        update();
+      }
+    });
+
+    // Close mobile menu when clicking outside the nav
+    document.addEventListener('click', function(e) {
+      if (menuOpen && !bar.contains(e.target)) {
+        closeMenu();
+      }
+    });
+
+    // Close mobile menu when clicking a nav link
+    menu.querySelectorAll('a').forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (menuOpen) closeMenu();
+      });
+    });
+
+    function update() {
+      if (menuOpen) return;
+      const y = window.scrollY;
+      var isDark = document.documentElement.classList.contains('dark');
+      if (y > 100 && y > lastY) {
+        wrapper.style.transform = 'translateY(-100%)';
+        bar.style.background = '';
+        bar.style.boxShadow = '';
+        bar.classList.remove('nav-solid');
+        logo.style.filter = 'invert(1)';
+      } else {
+        wrapper.style.transform = '';
+        if (y > 100) {
+          bar.style.background = isDark ? '#141414' : '#FAFAFA';
+          bar.style.boxShadow = '0 10px 25px -5px rgba(0,0,0,0.1)';
+          bar.classList.add('nav-solid');
+          logo.style.filter = isDark ? 'invert(1)' : '';
+        } else {
+          bar.style.background = '';
+          bar.style.boxShadow = '';
+          bar.classList.remove('nav-solid');
+          logo.style.filter = 'invert(1)';
+        }
+      }
+      lastY = y;
+    }
+
+    update();
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => { update(); ticking = false; });
+        ticking = true;
+      }
+    });
+
+    new MutationObserver(() => {
+      if (menuOpen) applyMobileMenuStyle();
+      else update();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+    // Language switcher dropdown
+    document.addEventListener('click', function(e) {
+      var toggle = e.target.closest('.lang-toggle');
+      if (toggle) {
+        e.preventDefault();
+        e.stopPropagation();
+        var dd = toggle.parentElement.querySelector('.lang-dropdown');
+        if (dd) {
+          var wasHidden = dd.classList.contains('hidden');
+          document.querySelectorAll('.lang-dropdown').forEach(function(d) { d.classList.add('hidden'); });
+          if (wasHidden) dd.classList.remove('hidden');
+        }
+        return;
+      }
+      if (!e.target.closest('.lang-dropdown')) {
+        document.querySelectorAll('.lang-dropdown').forEach(function(d) { d.classList.add('hidden'); });
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,61 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  image: ImageMetadata;
+  headline: string;
+  subheadline?: string;
+  /** Descriptive alt text for the hero image (defaults to the headline). */
+  imageAlt?: string;
+  /** Load the hero image eagerly (for pages where it is the LCP element). */
+  eager?: boolean;
+}
+
+const { image, headline, subheadline, imageAlt, eager = false } = Astro.props;
+---
+
+<section class="page-hero relative h-screen overflow-hidden">
+  <Image
+    src={image}
+    alt={imageAlt ?? headline}
+    class="page-hero-media absolute inset-0 h-full w-full object-cover"
+    style="filter: blur(6px); transform: scale(1.05);"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+  />
+  <div class="page-hero-overlay absolute inset-0 flex flex-col items-center justify-center bg-black/40 px-6 text-center">
+    <h1 class="whitespace-pre-line text-4xl font-heading font-bold text-white md:text-5xl lg:text-6xl">{headline}</h1>
+    {subheadline && (
+      <p class="mt-6 max-w-xl text-lg text-white/80">{subheadline}</p>
+    )}
+    <slot />
+  </div>
+</section>
+
+<script>
+  function initPageHero() {
+    const heroes = document.querySelectorAll<HTMLElement>('.page-hero');
+    heroes.forEach(hero => {
+      const media = hero.querySelector<HTMLElement>('.page-hero-media');
+      const overlay = hero.querySelector<HTMLElement>('.page-hero-overlay');
+      if (!media || !overlay) return;
+
+      function onScroll() {
+        const rect = hero.getBoundingClientRect();
+        const progress = Math.min(Math.max(-rect.top / (rect.height * 0.5), 0), 1);
+
+        const blur = 6 * (1 - progress);
+        media.style.filter = `blur(${blur}px)`;
+        media.style.transform = `scale(${1.05 - 0.05 * progress})`;
+        overlay.style.opacity = String(1 - progress);
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    });
+  }
+
+  initPageHero();
+  document.addEventListener('astro:after-swap', initPageHero);
+</script>

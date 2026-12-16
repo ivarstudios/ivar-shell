@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import contours from '../assets/map_contours.svg';
+
+interface Props {
+  fade?: boolean;
+  class?: string;
+}
+
+const { fade = false, class: className = '' } = Astro.props;
+---
+
+<div class:list={['contour-bg relative overflow-hidden', className]}>
+  <Image
+    src={contours}
+    alt=""
+    class="absolute inset-0 h-full w-full object-cover opacity-60 pointer-events-none"
+  />
+  {fade && <div class="contour-fade contour-fade--top"></div>}
+  {fade && <div class="contour-fade contour-fade--bottom"></div>}
+  <div class="relative z-10">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .contour-bg {
+    background: transparent;
+  }
+
+  .contour-fade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6rem;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .contour-fade--top {
+    top: 0;
+    background: linear-gradient(to bottom, var(--color-surface), transparent);
+  }
+  .contour-fade--bottom {
+    bottom: 0;
+    background: linear-gradient(to top, var(--color-surface), transparent);
+  }
+  :global(.dark) .contour-fade--top {
+    background: linear-gradient(to bottom, var(--color-surface-dark), transparent);
+  }
+  :global(.dark) .contour-fade--bottom {
+    background: linear-gradient(to top, var(--color-surface-dark), transparent);
+  }
+</style>

@@ -1,0 +1,154 @@
+---
+import { getImage as processImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { t, url, localePath, VALID_LOCALES, type Locale } from '../i18n';
+import { siteGraph, ids, ref } from '../schema';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: ImageMetadata;
+  ogType?: string;
+  locale: Locale;
+  currentPath: string;
+  /** This page's own structured-data nodes; they join the site-wide @graph (no @context needed). */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** schema.org type of this page's WebPage node, e.g. 'AboutPage' or 'CollectionPage'. */
+  pageType?: string;
+  /** Error and utility pages: emit noindex and skip canonical/hreflang. */
+  noindex?: boolean;
+  /** Languages this page exists in. With only one, hreflang is left out (Google ignores one-way pairs). */
+  alternates?: Locale[];
+  /** Where the language switcher goes when the page has no translation, e.g. '/field-notes/'. */
+  switchFallback?: string;
+}
+
+const { title, description, ogImage, ogType = 'website', locale, currentPath, jsonLd, pageType = 'WebPage', noindex = false, alternates = VALID_LOCALES, switchFallback = '/' } = Astro.props;
+
+const siteUrl = (Astro.site?.origin ?? t(locale, 'seo.siteUrl')).replace(/\/$/, '');
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+let resolvedOgImage: string;
+if (ogImage) {
+  const processedOg = await processImage({ src: ogImage, width: 1200 });
+  resolvedOgImage = processedOg.src;
+} else {
+  resolvedOgImage = `${basePath}${t(locale, 'seo.defaultOgImage')}`;
+}
+const canonicalUrl = `${siteUrl}${basePath}${currentPath}`;
+const ogLocale = locale === 'sv' ? 'sv_SE' : 'en_US';
+const translated = VALID_LOCALES.every((l) => alternates.includes(l));
+const pathWithoutLocale = currentPath.replace(/^\/sv(?=\/|$)/, '') || '/';
+
+// Structured data: the organisation, website and founders on every page, then this page and its own nodes.
+const schemaIds = ids(siteUrl);
+const pageNodes = (Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : []).map(({ '@context': _context, ...node }) => node);
+const structuredData = noindex ? null : {
+  '@context': 'https://schema.org',
+  '@graph': [
+    ...siteGraph(locale, siteUrl),
+    {
+      '@type': pageType,
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: title,
+      description,
+      inLanguage: locale,
+      isPartOf: ref(schemaIds.website),
+      about: ref(schemaIds.org),
+      primaryImageOfPage: `${siteUrl}${resolvedOgImage}`,
+    },
+    ...pageNodes,
+  ],
+};
+---
+
+<!DOCTYPE html>
+<html lang={locale} class="font-body">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+
+    <!-- Fonts: self-hosted, see @font-face in global.css -->
+    <link rel="preload" href={url('/fonts/montserrat-v31-latin.woff2')} as="font" type="font/woff2" crossorigin />
+
+    <!-- Primary SEO -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonicalUrl} />}
+
+    <!-- Open Graph -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={`${siteUrl}${resolvedOgImage}`} />
+    <meta property="og:site_name" content="IVAR Studios" />
+    <meta property="og:locale" content={ogLocale} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${siteUrl}${resolvedOgImage}`} />
+
+    <!-- i18n alternate links -->
+    {!noindex && translated && (
+      <>
+        <link rel="alternate" hreflang="en" href={`${siteUrl}${basePath}${pathWithoutLocale}`} />
+        <link rel="alternate" hreflang="sv" href={`${siteUrl}${basePath}/sv${pathWithoutLocale === '/' ? '/' : pathWithoutLocale}`} />
+        <link rel="alternate" hreflang="x-default" href={`${siteUrl}${basePath}${pathWithoutLocale}`} />
+      </>
+    )}
+
+    <!-- Structured data -->
+    {structuredData && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
+
+    {/* Visit statistics: Counterscale, open source, self-hosted on our Cloudflare account (roadmap/13-web-analytics.md).
+        No cookies, no IP addresses. Loaded only on the production hostname, so previews and local builds are not counted. */}
+    <script is:inline>
+      (function () {
+        if (location.hostname !== 'ivar.studio') return;
+        var s = document.createElement('script');
+        s.id = 'counterscale-script';
+        s.dataset.siteId = 'ivar.studio';
+        s.src = 'https://cs.ivar.studio/cs.js';
+        s.defer = true;
+        document.head.appendChild(s);
+      })();
+    </script>
+    {/* Engaged views: the first scroll, click, tap or key press on a page sends one more hit, to the site
+        ivar.studio-engaged, so the dashboard can show people apart from automated visits. */}
+    <script is:inline set:html={"(function(){var H='ivar.studio';if(location.hostname!==H)return;var B='https://cs.ivar.studio',S=H+'-engaged',E=['scroll','pointerdown','keydown','touchstart'],armed=false,t=0,last=location.pathname,pop=false;function ref(){var r=document.referrer;if(r&&r.indexOf(location.hostname)<0)return r.split('?')[0];var q=new URLSearchParams(location.search),k=['ref','referer','referrer','source','utm_source'];for(var i=0;i<k.length;i++){var v=q.get(k[i]);if(v)return v}return ''}function send(p,ht,sid){var q=new URLSearchParams(location.search),o={p:p,h:location.origin,r:ref(),sid:sid,ht:ht},m={utm_source:'us',utm_medium:'um',utm_campaign:'uc',utm_term:'ut',utm_content:'uco'},a=[];for(var k in m){var v=q.get(k);if(v)o[m[k]]=v}for(var n in o)a.push(encodeURIComponent(n)+'='+encodeURIComponent(o[n]));new Image().src=B+'/collect?'+a.join('&')}function hit(p,ht,sid){if(ht){send(p,ht,sid);return}var x=new XMLHttpRequest();x.open('GET',B+'/cache?sid='+encodeURIComponent(sid),true);x.timeout=1000;x.onload=function(){var h=1;try{h=JSON.parse(x.responseText).ht||1}catch(e){}send(p,h,sid)};x.onerror=x.ontimeout=function(){send(p,1,sid)};x.send()}function disarm(){armed=false;clearTimeout(t);E.forEach(function(e){removeEventListener(e,on,true)})}function on(){if(!armed)return;disarm();hit(location.pathname,0,S)}function arm(d){disarm();t=setTimeout(function(){armed=true;E.forEach(function(e){addEventListener(e,on,{capture:true,passive:true})})},d)}if(document.readyState==='complete')arm(500);else addEventListener('load',function(){arm(500)});addEventListener('popstate',function(){pop=true});setInterval(function(){var p=location.pathname;if(p===last)return;last=p;if(!pop)hit(p,0,H);pop=false;arm(1000)},500);window.csEngaged=function(p,ht){hit(p,ht,S)};})();"} />
+
+    <!-- Dark mode: prevent flash -->
+    <script is:inline>
+      const theme = localStorage.getItem('theme');
+      if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+    <slot name="head" />
+  </head>
+  <body class="min-h-screen bg-surface text-text dark:bg-surface-dark dark:text-text-dark">
+    <Nav locale={locale} currentPath={currentPath} switchPath={translated ? undefined : localePath(locale === 'en' ? 'sv' : 'en', switchFallback)} />
+    <main>
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <script is:inline>
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-dark-toggle]')) {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+      });
+    </script>
+  </body>
+</html>
