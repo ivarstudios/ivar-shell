@@ -1,10 +1,12 @@
 {
   "name": "@ivarstudios/shell",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Shared header, footer, layout, styles and company data for ivar.studio",
   "type": "module",
-  "keywords": ["astro-component"],
+  "keywords": [
+    "astro-component"
+  ],
   "exports": {
     ".": "./src/integration.mjs",
     "./i18n": "./src/i18n.ts",
@@ -14,7 +16,10 @@
     "./BaseLayout.astro": "./src/layouts/BaseLayout.astro",
     "./components/*": "./src/components/*"
   },
-  "files": ["src", "public"],
+  "files": [
+    "src",
+    "public"
+  ],
   "peerDependencies": {
     "astro": "^6.1.0",
     "tailwindcss": "^4.2.0"

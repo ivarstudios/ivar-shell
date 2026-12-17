@@ -58,6 +58,7 @@
     "forVfx": "För VFX-bolag",
     "workshops": "Workshops",
     "fieldNotes": "Fältanteckningar",
+    "allFieldNotes": "Alla fältanteckningar",
     "aiAndLearners": "AI och lärande",
     "tools": "Verktyg",
     "ourTools": "Ladda ner våra verktyg",
@@ -73,7 +74,6 @@
     "immersiveProduction": "Immersiv produktion",
     "howWeWork": "Hur vi jobbar",
     "forMuseums": "För museer och kulturarv",
-    "forNgos": "För ideella organisationer och stiftelser",
-    "scanningGuide": "Så väljer du partner för 3D-skanning"
+    "forNgos": "För ideella organisationer och stiftelser"
   }
 }

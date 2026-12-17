@@ -9,7 +9,7 @@ Used by `ivar-site` (the main site) and `ivar-field-notes` (the blog at `/field-
 ## Using it
 
 ```json
-"@ivarstudios/shell": "github:ivarstudios/ivar-shell#v0.1.0"
+"@ivarstudios/shell": "github:ivarstudios/ivar-shell#v0.2.0"
 ```
 
 ```js
@@ -32,7 +32,7 @@ export default defineConfig({ integrations: [ivarShell()] });
 ## Changing it
 
 1. Edit here. Menu, footer and contact texts are in `src/ui/{en,sv}.json`.
-2. Raise `version` in `package.json`, commit, and tag the commit (`git tag v0.2.0 && git push --tags`).
+2. Raise `version` in `package.json`, commit, and tag the commit (`git tag v0.3.0 && git push --tags`).
 3. Update the tag in **both** `ivar-site` and `ivar-field-notes`, run `npm install`, build and deploy.
 
 Until a site's tag is updated, it keeps the old header and footer.

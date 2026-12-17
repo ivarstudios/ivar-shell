@@ -58,6 +58,7 @@
     "forVfx": "For VFX companies",
     "workshops": "Workshops",
     "fieldNotes": "Field notes",
+    "allFieldNotes": "All field notes",
     "aiAndLearners": "AI and learners",
     "tools": "Tools",
     "ourTools": "Download our tools",
@@ -73,7 +74,6 @@
     "immersiveProduction": "Immersive production",
     "howWeWork": "How we work",
     "forMuseums": "For museums and heritage",
-    "forNgos": "For NGOs and foundations",
-    "scanningGuide": "Choosing a 3D scanning partner in Sweden"
+    "forNgos": "For NGOs and foundations"
   }
 }
